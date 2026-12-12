@@ -1090,22 +1090,6 @@ impl TermWindow {
 
     fn do_paint_webgpu(&mut self) -> anyhow::Result<bool> {
         self.webgpu.as_mut().unwrap().resize(self.dimensions);
-        match self.do_paint_webgpu_impl() {
-            Ok(ok) => Ok(ok),
-            Err(err) => {
-                match err.downcast_ref::<wgpu::SurfaceError>() {
-                    Some(wgpu::SurfaceError::Lost | wgpu::SurfaceError::Outdated) => {
-                        self.webgpu.as_mut().unwrap().resize(self.dimensions);
-                        return self.do_paint_webgpu_impl();
-                    }
-                    _ => {}
-                }
-                Err(err)
-            }
-        }
-    }
-
-    fn do_paint_webgpu_impl(&mut self) -> anyhow::Result<bool> {
         self.paint_impl(&mut RenderFrame::WebGpu);
         Ok(true)
     }
